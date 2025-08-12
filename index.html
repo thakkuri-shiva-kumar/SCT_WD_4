@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TaskNest</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .list-section {
+      margin-bottom: 30px;
+    }
+    .list-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .task-input, .list-input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .task-list {
+      list-style: none;
+      padding: 0;
+    }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f9f9;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    .task-item.completed {
+      text-decoration: line-through;
+      color: #888;
+      background: #e0e0e0;
+    }
+    .task-controls button {
+      margin-left: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .datetime {
+      font-size: 12px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <h2>TaskNest 🗂️</h2>
+  <div class="container">
+    <input type="text" class="list-input" placeholder="Create new list..." id="newListName">
+    <button onclick="createList()">Add List</button>
+    <div id="listsArea"></div>
+  </div>
+
+  <script>
+    let lists = {};
+
+    function createList() {
+      const name = document.getElementById('newListName').value.trim();
+      if (!name || lists[name]) return;
+      lists[name] = [];
+      renderLists();
+      document.getElementById('newListName').value = '';
+    }
+
+    function addTask(listName) {
+      const taskText = document.getElementById(`taskInput-${listName}`).value.trim();
+      const dateTime = document.getElementById(`dateTime-${listName}`).value;
+      if (!taskText) return;
+      lists[listName].push({ text: taskText, done: false, time: dateTime });
+      renderLists();
+    }
+
+    function toggleTask(listName, index) {
+      lists[listName][index].done = !lists[listName][index].done;
+      renderLists();
+    }
+
+    function editTask(listName, index) {
+      const newText = prompt("Edit task:", lists[listName][index].text);
+      if (newText !== null) {
+        lists[listName][index].text = newText.trim();
+        renderLists();
+      }
+    }
+
+    function deleteTask(listName, index) {
+      lists[listName].splice(index, 1);
+      renderLists();
+    }
+
+    function renderLists() {
+      const area = document.getElementById('listsArea');
+      area.innerHTML = '';
+      for (let list in lists) {
+        const section = document.createElement('div');
+        section.className = 'list-section';
+        section.innerHTML = `
+          <div class="list-title">${list}</div>
+          <input type="text" class="task-input" id="taskInput-${list}" placeholder="Add task...">
+          <input type="datetime-local" id="dateTime-${list}">
+          <button onclick="addTask('${list}')">Add Task</button>
+          <ul class="task-list">
+            ${lists[list].map((task, i) => `
+              <li class="task-item ${task.done ? 'completed' : ''}">
+                <span>
+                  ${task.text}
+                  <div class="datetime">${task.time ? '📅 ' + task.time : ''}</div>
+                </span>
+                <div class="task-controls">
+                  <button onclick="toggleTask('${list}', ${i})">✔</button>
+                  <button onclick="editTask('${list}', ${i})">✏️</button>
+                  <button onclick="deleteTask('${list}', ${i})">🗑️</button>
+                </div>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+        area.appendChild(section);
+      }
+    }
+  </script>
+</body>
+</html>
